@@ -6,15 +6,19 @@ de HTML-pagina (`var oContainerModel = [...]`). Deze module kent geen Home Assis
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from datetime import date, datetime
 import json
 import math
 from typing import Any
 
-from .api import SpaarnelandenResponseError
+import aiohttp
+
+from .api import SpaarnelandenConnectionError, SpaarnelandenResponseError
 
 CONTAINER_URL = "https://inzameling.spaarnelanden.nl/"
+CONTAINER_TIMEOUT = 60
 _MARKER = "var oContainerModel = "
 _EARTH_RADIUS_M = 6_371_000
 
@@ -110,6 +114,19 @@ def parse_container_page(html: str) -> dict[str, Container]:
             longitude=float(item.get("dLongitude") or 0),
         )
     return containers
+
+
+async def fetch_containers(session: aiohttp.ClientSession) -> dict[str, Container]:
+    """Haal de containerkaart op (±4 MB) en lees alle containers uit."""
+    try:
+        async with asyncio.timeout(CONTAINER_TIMEOUT):
+            response = await session.get(CONTAINER_URL)
+            if response.status >= 400:
+                raise SpaarnelandenConnectionError(f"HTTP {response.status} voor {CONTAINER_URL}")
+            html = await response.text()
+    except (TimeoutError, aiohttp.ClientError) as err:
+        raise SpaarnelandenConnectionError(f"Fout bij ophalen containerkaart: {err}") from err
+    return parse_container_page(html)
 
 
 def distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:

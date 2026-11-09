@@ -43,6 +43,8 @@ class Address:
     addition: str
     postcode: str
     city: str
+    latitude: float | None = None
+    longitude: float | None = None
 
     @property
     def label(self) -> str:
@@ -110,6 +112,10 @@ def _parse_date(value: Any) -> date | None:
         return None
 
 
+def _float(value: Any) -> float | None:
+    return float(value) if isinstance(value, (int, float)) else None
+
+
 def parse_addresses(data: Any) -> list[Address]:
     """Zet het antwoord van /adressen/{postcode}-{nr} om naar adressen."""
     return [
@@ -121,6 +127,8 @@ def parse_addresses(data: Any) -> list[Address]:
             addition=item.get("huisnummerToevoeging") or "",
             postcode=item.get("postcode") or "",
             city=item.get("woonplaatsNaam") or "",
+            latitude=_float(item.get("latitude")),
+            longitude=_float(item.get("longitude")),
         )
         for item in _require_list(data)
         if isinstance(item, dict) and item.get("bagId") and item.get("huisnummer")
