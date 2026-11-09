@@ -26,6 +26,7 @@
 - ⏰ **Vandaag & Morgen**: zie in één oogopslag of er iets aan de straat moet. Ideaal voor een herinnering.
 - 🎄 **Feestdagen en sluitingen**: wanneer het Milieuplein dicht is, als aparte kalender.
 - 📢 **Meldingen** van Spaarnelanden, zoals storingen of gewijzigde ophaaldagen.
+- 🛢️ **Ondergrondse containers**: volg de container in je straat — hoe vol hij is en wanneer hij geleegd is.
 - 🇳🇱 Volledig in het **Nederlands** (en Engels), instellen via de UI met alleen je postcode en huisnummer.
 
 > [!NOTE]
@@ -85,6 +86,28 @@ Per adres komt er één apparaat **Spaarnelanden ‹adres›** met:
 Je krijgt alleen sensoren voor afvalsoorten die op jouw adres echt worden opgehaald.
 De gegevens worden elke 12 uur ververst, en na middernacht schuiven *Vandaag*, *Morgen* en
 `dagen_tot` vanzelf door.
+
+## 🛢️ Ondergrondse containers
+
+Breng je je afval naar een container op straat? Volg die container dan ook in Home Assistant.
+
+1. Ga naar **Instellingen → Apparaten & diensten → Spaarnelanden - Afvalwijzer**.
+2. Klik **+ Container toevoegen**.
+3. Kies **Kies uit containers in de buurt** (alle containers binnen 300 m van je adres) of
+   **Containernummer invullen** (het nummer staat op de container, bijv. `4107` of `ZV1181`).
+
+Per container komt er een apparaat **Container ‹nummer› (‹soort›)** met:
+
+| Entity | Waarde |
+|---|---|
+| **Vulgraad** | hoe vol de container is, in % (alleen restafval) |
+| **Laatst geleegd** | datum van de laatste lediging (met locatie, voor op de kaart) |
+| **Planning vandaag** | *Geleegd*, *Wordt geleegd*, *Niet bereikbaar* of *Niet ingepland vandaag* |
+| **Buiten gebruik** | aan als de container tijdelijk buiten gebruik is |
+
+De gegevens komen van de kaart [Check je container](https://inzameling.spaarnelanden.nl/) en
+worden elk uur ververst. Verdwijnt een container van de kaart, dan krijg je een melding onder
+**Instellingen → Reparaties**.
 
 ## 💡 Voorbeelden
 
@@ -165,7 +188,9 @@ Unofficial Home Assistant integration for the waste collection calendar of **Spa
 *Spaarnelanden - Afvalwijzer* (or, as a fallback, add this repository as a custom repository
 of type *Integration*), then add the integration and enter your postal code and house number.
 It provides a date sensor per waste type, *Today*/*Tomorrow* sensors, a notices sensor,
-a waste calendar and a holidays calendar. UI translations: Dutch and English.
+a waste calendar and a holidays calendar. You can also follow underground containers
+(fill level, last emptied, today's planning, out of use) via **+ Add container**.
+UI translations: Dutch and English.
 
 ## 🐞 Fout of idee?
 
