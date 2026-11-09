@@ -29,11 +29,11 @@ from .const import (
     CONF_LABEL,
     CONF_NUMBER,
     CONF_POSTCODE,
-    DATA_CONTAINER_COORDINATOR,
     DOMAIN,
     SUBENTRY_CONTAINER,
 )
-from .containers import Container, containers_nearby, fetch_containers
+from .container_coordinator import async_get_container_map
+from .containers import Container, containers_nearby
 
 NEARBY_RADIUS_M = 300
 
@@ -130,6 +130,10 @@ class SpaarnelandenConfigFlow(ConfigFlow, domain=DOMAIN):
 class ContainerSubentryFlow(ConfigSubentryFlow):
     """Voeg een ondergrondse container toe aan een adres."""
 
+    def __init__(self) -> None:
+        """De containerkaart maar één keer per flow ophalen."""
+        self._containers: dict[str, Container] | None = None
+
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
@@ -204,10 +208,9 @@ class ContainerSubentryFlow(ConfigSubentryFlow):
         )
 
     async def _async_containers(self) -> dict[str, Container]:
-        coordinator = self.hass.data.get(DOMAIN, {}).get(DATA_CONTAINER_COORDINATOR)
-        if coordinator is not None and coordinator.data:
-            return coordinator.data
-        return await fetch_containers(async_get_clientsession(self.hass))
+        if self._containers is None:
+            self._containers = await async_get_container_map(self.hass)
+        return self._containers
 
     def _followed(self) -> set[str]:
         return {

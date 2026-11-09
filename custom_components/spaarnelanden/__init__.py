@@ -22,12 +22,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: SpaarnelandenConfigEntry
     entry.runtime_data = coordinator
 
     if entry.get_subentries_of_type(SUBENTRY_CONTAINER):
-        containers = await async_get_container_coordinator(hass, entry.entry_id)
-        # Houdt het uurlijkse verversen actief zolang dit adres containers volgt.
-        entry.async_on_unload(containers.async_add_listener(_noop))
+        containers = async_get_container_coordinator(hass, entry.entry_id)
         entry.async_on_unload(
             lambda: async_release_container_coordinator(hass, entry.entry_id)
         )
+        # Houdt het uurlijkse verversen actief zolang dit adres containers volgt.
+        entry.async_on_unload(containers.async_add_listener(_noop))
 
     # Subentry toegevoegd of verwijderd: opnieuw laden zodat entities kloppen.
     entry.async_on_unload(entry.add_update_listener(_async_reload))

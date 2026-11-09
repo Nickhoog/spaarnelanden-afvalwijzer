@@ -96,37 +96,55 @@ def parse_container_page(html: str) -> dict[str, Container]:
 
     containers: dict[str, Container] = {}
     for item in data:
-        if not isinstance(item, dict):
-            continue
-        number = str(item.get("sRegistrationNumber") or "").strip()
-        if not number:
-            continue
-        kind = _KINDS.get(item.get("sProductName"), "overig")
-        fill = item.get("dFillingDegree")
-        containers[number] = Container(
-            number=number,
-            kind=kind,
-            fill_level=int(fill) if kind == "rest" and isinstance(fill, (int, float)) else None,
-            last_emptied=_date(item.get("sDateLastEmptied")),
-            planning=_planning(item.get("oPlanningDetail")),
-            out_of_use=bool(item.get("bIsOutOfUse")),
-            latitude=float(item.get("dLatitude") or 0),
-            longitude=float(item.get("dLongitude") or 0),
-        )
+        container = _parse_item(item)
+        if container is not None:
+            containers[container.number] = container
     return containers
 
 
-async def fetch_containers(session: aiohttp.ClientSession) -> dict[str, Container]:
-    """Haal de containerkaart op (±4 MB) en lees alle containers uit."""
+def _number(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value) if math.isfinite(value) else None
+
+
+def _parse_item(item: Any) -> Container | None:
+    """Eén item; ongeldige of onvolledige items worden overgeslagen (None)."""
+    if not isinstance(item, dict):
+        return None
+    number = str(item.get("sRegistrationNumber") or "").strip()
+    latitude = _number(item.get("dLatitude"))
+    longitude = _number(item.get("dLongitude"))
+    if not number or latitude is None or longitude is None:
+        return None
+    kind = _KINDS.get(item.get("sProductName"), "overig")
+    fill = _number(item.get("dFillingDegree"))
+    return Container(
+        number=number,
+        kind=kind,
+        fill_level=int(fill) if kind == "rest" and fill is not None else None,
+        last_emptied=_date(item.get("sDateLastEmptied")),
+        planning=_planning(item.get("oPlanningDetail")),
+        out_of_use=bool(item.get("bIsOutOfUse")),
+        latitude=latitude,
+        longitude=longitude,
+    )
+
+
+async def fetch_container_page(session: aiohttp.ClientSession) -> str:
+    """Haal de HTML van de containerkaart op (±4 MB)."""
     try:
-        async with asyncio.timeout(CONTAINER_TIMEOUT):
-            response = await session.get(CONTAINER_URL)
+        async with asyncio.timeout(CONTAINER_TIMEOUT), session.get(CONTAINER_URL) as response:
             if response.status >= 400:
                 raise SpaarnelandenConnectionError(f"HTTP {response.status} voor {CONTAINER_URL}")
-            html = await response.text()
+            return await response.text()
     except (TimeoutError, aiohttp.ClientError) as err:
         raise SpaarnelandenConnectionError(f"Fout bij ophalen containerkaart: {err}") from err
-    return parse_container_page(html)
+
+
+async def fetch_containers(session: aiohttp.ClientSession) -> dict[str, Container]:
+    """Ophalen en parsen in één keer (voor scripts; HA parst in een executor)."""
+    return parse_container_page(await fetch_container_page(session))
 
 
 def distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
