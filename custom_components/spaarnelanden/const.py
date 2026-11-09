@@ -8,6 +8,7 @@ DOMAIN = "spaarnelanden"
 
 BASE_URL = "https://afvalwijzer.spaarnelanden.nl/rest"
 UPDATE_INTERVAL = timedelta(hours=12)
+CONTAINER_UPDATE_INTERVAL = timedelta(hours=1)
 REQUEST_TIMEOUT = 30
 
 PLATFORMS = [Platform.SENSOR, Platform.CALENDAR]
@@ -16,6 +17,10 @@ CONF_BAG_ID = "bag_id"
 CONF_POSTCODE = "postcode"
 CONF_HOUSE_NUMBER = "house_number"
 CONF_LABEL = "label"
+CONF_NUMBER = "number"
+
+SUBENTRY_CONTAINER = "container"
+DATA_CONTAINER_COORDINATOR = "container_coordinator"
 
 ICON_MAP = {
     "gft-line": "mdi:leaf",
