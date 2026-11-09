@@ -6,16 +6,36 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    ConfigSubentryFlow,
+    SubentryFlowResult,
+)
+from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
+    TextSelector,
 )
 
 from .api import Address, SpaarnelandenClient, SpaarnelandenError, normalize_postcode
-from .const import CONF_BAG_ID, CONF_HOUSE_NUMBER, CONF_LABEL, CONF_POSTCODE, DOMAIN
+from .const import (
+    CONF_BAG_ID,
+    CONF_HOUSE_NUMBER,
+    CONF_LABEL,
+    CONF_NUMBER,
+    CONF_POSTCODE,
+    DATA_CONTAINER_COORDINATOR,
+    DOMAIN,
+    SUBENTRY_CONTAINER,
+)
+from .containers import Container, containers_nearby, fetch_containers
+
+NEARBY_RADIUS_M = 300
 
 USER_SCHEMA = vol.Schema(
     {
@@ -29,6 +49,14 @@ class SpaarnelandenConfigFlow(ConfigFlow, domain=DOMAIN):
     """Voeg een adres toe."""
 
     VERSION = 1
+
+    @classmethod
+    @callback
+    def async_get_supported_subentry_types(
+        cls, config_entry: ConfigEntry
+    ) -> dict[str, type[ConfigSubentryFlow]]:
+        """Containers kunnen als sub-item onder een adres worden toegevoegd."""
+        return {SUBENTRY_CONTAINER: ContainerSubentryFlow}
 
     def __init__(self) -> None:
         """Initialiseer de flow."""
@@ -97,3 +125,108 @@ class SpaarnelandenConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_LABEL: address.label,
             },
         )
+
+
+class ContainerSubentryFlow(ConfigSubentryFlow):
+    """Voeg een ondergrondse container toe aan een adres."""
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Kies hoe je de container wilt vinden."""
+        return self.async_show_menu(step_id="user", menu_options=["nearby", "number"])
+
+    async def async_step_nearby(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Kies uit containers binnen 300 m van het adres."""
+        try:
+            containers = await self._async_containers()
+        except SpaarnelandenError:
+            return self.async_abort(reason="cannot_connect")
+
+        if user_input is not None:
+            return self._async_create(containers[user_input[CONF_NUMBER]])
+
+        entry = self._get_entry()
+        try:
+            addresses = await SpaarnelandenClient(
+                async_get_clientsession(self.hass)
+            ).lookup_addresses(entry.data[CONF_POSTCODE], entry.data[CONF_HOUSE_NUMBER])
+        except SpaarnelandenError:
+            return self.async_abort(reason="cannot_connect")
+        address = next(
+            (a for a in addresses if a.bag_id == entry.data[CONF_BAG_ID]), None
+        )
+        if address is None or address.latitude is None or address.longitude is None:
+            return self.async_abort(reason="no_coordinates")
+
+        followed = self._followed()
+        options = [
+            SelectOptionDict(value=c.number, label=_label(c, distance))
+            for c, distance in containers_nearby(
+                containers, address.latitude, address.longitude, NEARBY_RADIUS_M
+            )
+            if c.number not in followed
+        ]
+        if not options:
+            return self.async_abort(reason="no_containers_nearby")
+        return self.async_show_form(
+            step_id="nearby",
+            data_schema=vol.Schema(
+                {vol.Required(CONF_NUMBER): SelectSelector(SelectSelectorConfig(options=options))}
+            ),
+        )
+
+    async def async_step_number(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Vul het nummer in dat op de container staat."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            number = user_input[CONF_NUMBER].strip()
+            if number in self._followed():
+                return self.async_abort(reason="already_configured")
+            try:
+                containers = await self._async_containers()
+            except SpaarnelandenError:
+                errors["base"] = "cannot_connect"
+            else:
+                if number in containers:
+                    return self._async_create(containers[number])
+                errors[CONF_NUMBER] = "container_not_found"
+        return self.async_show_form(
+            step_id="number",
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema({vol.Required(CONF_NUMBER): TextSelector()}), user_input
+            ),
+            errors=errors,
+        )
+
+    async def _async_containers(self) -> dict[str, Container]:
+        coordinator = self.hass.data.get(DOMAIN, {}).get(DATA_CONTAINER_COORDINATOR)
+        if coordinator is not None and coordinator.data:
+            return coordinator.data
+        return await fetch_containers(async_get_clientsession(self.hass))
+
+    def _followed(self) -> set[str]:
+        return {
+            s.data[CONF_NUMBER]
+            for s in self._get_entry().get_subentries_of_type(SUBENTRY_CONTAINER)
+        }
+
+    def _async_create(self, container: Container) -> SubentryFlowResult:
+        if container.number in self._followed():
+            return self.async_abort(reason="already_configured")
+        return self.async_create_entry(
+            title=container.title,
+            data={CONF_NUMBER: container.number},
+            unique_id=container.number,
+        )
+
+
+def _label(container: Container, distance: float) -> str:
+    label = f"{container.title} – {round(distance)} m"
+    if container.last_emptied:
+        label += f" (laatst geleegd {container.last_emptied:%d-%m})"
+    return label

@@ -28,13 +28,65 @@
   },
   "entity": {
     "sensor": {
-      "today": { "name": "Vandaag" },
-      "tomorrow": { "name": "Morgen" },
-      "notices": { "name": "Meldingen" }
+      "today": {
+        "name": "Vandaag"
+      },
+      "tomorrow": {
+        "name": "Morgen"
+      },
+      "notices": {
+        "name": "Meldingen"
+      }
     },
     "calendar": {
-      "waste": { "name": "Afvalkalender" },
-      "holidays": { "name": "Feestdagen en sluitingen" }
+      "waste": {
+        "name": "Afvalkalender"
+      },
+      "holidays": {
+        "name": "Feestdagen en sluitingen"
+      }
+    }
+  },
+  "config_subentries": {
+    "container": {
+      "initiate_flow": {
+        "user": "Container toevoegen"
+      },
+      "entry_type": "Container",
+      "step": {
+        "user": {
+          "title": "Container toevoegen",
+          "description": "Hoe wil je de container vinden?",
+          "menu_options": {
+            "nearby": "Kies uit containers in de buurt",
+            "number": "Containernummer invullen"
+          }
+        },
+        "nearby": {
+          "title": "Containers in de buurt",
+          "description": "Containers binnen 300 m van dit adres.",
+          "data": {
+            "number": "Container"
+          }
+        },
+        "number": {
+          "title": "Containernummer",
+          "description": "Het nummer staat op de container.",
+          "data": {
+            "number": "Containernummer"
+          }
+        }
+      },
+      "error": {
+        "container_not_found": "Container niet gevonden.",
+        "cannot_connect": "Kan geen verbinding maken met Spaarnelanden."
+      },
+      "abort": {
+        "already_configured": "Deze container volg je al.",
+        "no_containers_nearby": "Geen containers binnen 300 m gevonden. Vul het nummer van de container in.",
+        "no_coordinates": "De locatie van dit adres is onbekend. Vul het nummer van de container in.",
+        "cannot_connect": "Kan geen verbinding maken met Spaarnelanden."
+      }
     }
   }
 }

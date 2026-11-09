@@ -28,13 +28,65 @@
   },
   "entity": {
     "sensor": {
-      "today": { "name": "Today" },
-      "tomorrow": { "name": "Tomorrow" },
-      "notices": { "name": "Notices" }
+      "today": {
+        "name": "Today"
+      },
+      "tomorrow": {
+        "name": "Tomorrow"
+      },
+      "notices": {
+        "name": "Notices"
+      }
     },
     "calendar": {
-      "waste": { "name": "Waste calendar" },
-      "holidays": { "name": "Holidays and closures" }
+      "waste": {
+        "name": "Waste calendar"
+      },
+      "holidays": {
+        "name": "Holidays and closures"
+      }
+    }
+  },
+  "config_subentries": {
+    "container": {
+      "initiate_flow": {
+        "user": "Add container"
+      },
+      "entry_type": "Container",
+      "step": {
+        "user": {
+          "title": "Add container",
+          "description": "How do you want to find the container?",
+          "menu_options": {
+            "nearby": "Choose from containers nearby",
+            "number": "Enter the container number"
+          }
+        },
+        "nearby": {
+          "title": "Containers nearby",
+          "description": "Containers within 300 m of this address.",
+          "data": {
+            "number": "Container"
+          }
+        },
+        "number": {
+          "title": "Container number",
+          "description": "The number is printed on the container.",
+          "data": {
+            "number": "Container number"
+          }
+        }
+      },
+      "error": {
+        "container_not_found": "Container not found.",
+        "cannot_connect": "Unable to connect to Spaarnelanden."
+      },
+      "abort": {
+        "already_configured": "You are already following this container.",
+        "no_containers_nearby": "No containers found within 300 m. Enter the container number instead.",
+        "no_coordinates": "The location of this address is unknown. Enter the container number instead.",
+        "cannot_connect": "Unable to connect to Spaarnelanden."
+      }
     }
   }
 }
