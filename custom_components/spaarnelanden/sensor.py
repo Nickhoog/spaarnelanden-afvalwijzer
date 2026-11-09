@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import DEFAULT_ICON, ICON_MAP
+from .container_sensor import async_add_container_sensors
 from .coordinator import SpaarnelandenConfigEntry, SpaarnelandenCoordinator
 from .entity import SpaarnelandenEntity, stream_for, today
 
@@ -33,6 +34,7 @@ async def async_setup_entry(
         NoticesSensor(coordinator),
     ]
     async_add_entities(entities)
+    async_add_container_sensors(hass, entry, async_add_entities)
 
 
 class WasteTypeSensor(SpaarnelandenEntity, SensorEntity):

@@ -36,6 +36,21 @@
       },
       "notices": {
         "name": "Meldingen"
+      },
+      "fill_level": {
+        "name": "Vulgraad"
+      },
+      "last_emptied": {
+        "name": "Laatst geleegd"
+      },
+      "planning": {
+        "name": "Planning vandaag",
+        "state": {
+          "emptied": "Geleegd",
+          "scheduled": "Wordt geleegd",
+          "unreachable": "Niet bereikbaar",
+          "not_planned": "Niet ingepland vandaag"
+        }
       }
     },
     "calendar": {
@@ -44,6 +59,11 @@
       },
       "holidays": {
         "name": "Feestdagen en sluitingen"
+      }
+    },
+    "binary_sensor": {
+      "out_of_use": {
+        "name": "Buiten gebruik"
       }
     }
   },
@@ -87,6 +107,12 @@
         "no_coordinates": "De locatie van dit adres is onbekend. Vul het nummer van de container in.",
         "cannot_connect": "Kan geen verbinding maken met Spaarnelanden."
       }
+    }
+  },
+  "issues": {
+    "container_missing": {
+      "title": "Container {number} bestaat niet meer",
+      "description": "Container {number} staat niet meer op de containerkaart van Spaarnelanden (opgeheven of vervangen). Verwijder hem via Instellingen → Apparaten & diensten → Spaarnelanden - Afvalwijzer."
     }
   }
 }

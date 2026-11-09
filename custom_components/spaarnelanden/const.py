@@ -11,7 +11,7 @@ UPDATE_INTERVAL = timedelta(hours=12)
 CONTAINER_UPDATE_INTERVAL = timedelta(hours=1)
 REQUEST_TIMEOUT = 30
 
-PLATFORMS = [Platform.SENSOR, Platform.CALENDAR]
+PLATFORMS = [Platform.SENSOR, Platform.CALENDAR, Platform.BINARY_SENSOR]
 
 CONF_BAG_ID = "bag_id"
 CONF_POSTCODE = "postcode"

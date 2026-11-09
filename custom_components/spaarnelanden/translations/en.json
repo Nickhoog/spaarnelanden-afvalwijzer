@@ -36,6 +36,21 @@
       },
       "notices": {
         "name": "Notices"
+      },
+      "fill_level": {
+        "name": "Fill level"
+      },
+      "last_emptied": {
+        "name": "Last emptied"
+      },
+      "planning": {
+        "name": "Planning today",
+        "state": {
+          "emptied": "Emptied",
+          "scheduled": "Being emptied",
+          "unreachable": "Not reachable",
+          "not_planned": "Not planned today"
+        }
       }
     },
     "calendar": {
@@ -44,6 +59,11 @@
       },
       "holidays": {
         "name": "Holidays and closures"
+      }
+    },
+    "binary_sensor": {
+      "out_of_use": {
+        "name": "Out of use"
       }
     }
   },
@@ -87,6 +107,12 @@
         "no_coordinates": "The location of this address is unknown. Enter the container number instead.",
         "cannot_connect": "Unable to connect to Spaarnelanden."
       }
+    }
+  },
+  "issues": {
+    "container_missing": {
+      "title": "Container {number} no longer exists",
+      "description": "Container {number} is no longer on the Spaarnelanden container map (removed or replaced). Remove it under Settings → Devices & services → Spaarnelanden - Afvalwijzer."
     }
   }
 }
